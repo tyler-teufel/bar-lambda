@@ -162,6 +162,11 @@ def fetch_all_places_for_city(
 
                 place_types = set(place.get('types', []))
                 if place_types & EXCLUDED_TYPES:
+                    print(f"  Skipping excluded place: {place.get('name')}")
+                    continue
+
+                if not (place_types & INCLUDED_TYPES):
+                    print(f"  Skipping non-included place: {place.get('name')} - types: {place_types}")
                     continue
 
                 rating = place.get('rating', 0)
@@ -303,6 +308,25 @@ def upsert_bars_to_supabase(supabase: Client, city_id: str, bars: list[Bar]) -> 
 
     return {'inserted': inserted, 'errors': errors}
 
+
+def soft_delete_bars(supabase: Client, city_id: str, active_place_ids: set):
+    """Soft delete bars not in active_place_ids for the city."""
+    deleted = 0
+    errors = []
+
+    return
+
+def retrieve_bars_by_name(supabase: Client, palce_names: list[str]) -> list[dict]:
+    """Retrieve bars from Supabase by their names."""
+    try:
+        response = supabase.table('bars')\
+            .select('*')\
+            .in_('name', palce_names)\
+            .execute()
+        return response.data
+    except Exception as e:
+        print(f"Error retrieving bars by name: {e}")
+        return []
 
 # =============================================================================
 # MAIN SYNC FUNCTION
